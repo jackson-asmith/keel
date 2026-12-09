@@ -21,10 +21,10 @@ For a few scripts, you should: `Connect-MgGraph` plus `Send-MgUserMail` is a han
 
 keel is narrower, and differs in a few ways that matter for a fleet of unattended scripts:
 
-- **No duplicate sends.** keel never retries a Graph send, or falls back to SMTP, after a failure that leaves delivery unknown, such as a 504 or a timeout. As of 3.1.2, Mailozaurr retries a Graph send up to four times after any 5xx by default, and `-EnableSmtpFallback` can then send it through SMTP, including after a timeout. Either can deliver the same message more than once. See [Delivery safety](#delivery-safety).
 - **Works with the Graph PowerShell SDK.** keel can reuse an existing `Connect-MgGraph` session, and it turns off the SDK's own retries for each send so they can't duplicate a message.
 - **Plain PowerShell.** keel is two script modules with no compiled code, so you can read everything it does before deploying it.
 - **Configured through the environment.** Scheduled tasks can set Graph credentials, the sender mailbox, the delivery method, the SMTP server, and default Cc and Reply-To addresses with `KEEL_*` environment variables, without changing each script.
+- **Duplicate sends in Mailozaurr 3.1.2.** keel never retries a Graph send, or falls back to SMTP, after a failure that leaves delivery unknown, such as a 504 or a timeout. Mailozaurr 3.1.2, the current release, retries a Graph send up to four times after any 5xx by default, and `-EnableSmtpFallback` can then send it through SMTP, including after a timeout. Either can deliver the same message more than once. This is fixed in [EvotecIT/mailozaurr#749](https://github.com/EvotecIT/Mailozaurr/pull/749) and will ship in the next Mailozaurr release. See [Delivery safety](#delivery-safety).
 
 ## Requirements
 
