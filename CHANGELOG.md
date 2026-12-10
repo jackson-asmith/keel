@@ -2,6 +2,15 @@
 
 Notable changes to keel. Both modules share a version (see the README). Releases before this file existed are described in [GitHub Releases](https://github.com/jackson-asmith/keel/releases).
 
+## 1.3.0
+
+### Added
+
+- **`-Attachments` works as it does with `Send-MailMessage`.** It's an alias for `-AttachmentPath`, so scripts that attach files can switch to `Send-Email` without renaming the parameter.
+- **A migration guide in the README.** [Migrating from Send-MailMessage](README.md#migrating-from-send-mailmessage) lists the parameters that carry over, the ones `Send-Email` doesn't support and why, and that `Send-Email` sends through Graph by default.
+
+keel.Http has no changes; it's at 1.3.0 because both modules share a version.
+
 ## 1.2.0 (2026-11-23)
 
 ### Changed

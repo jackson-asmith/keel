@@ -126,6 +126,20 @@ In the last row Graph may already have delivered the message, so `Send-Email` st
 
 On Windows PowerShell 5.1, SMTP delivery can't set a Reply-To header, because 5.1's `Send-MailMessage` has no `-ReplyTo` parameter. The message is sent without it and a warning is written. Graph delivery, and SMTP on PowerShell 7, keep Reply-To.
 
+### Migrating from Send-MailMessage
+
+Most scripts migrate by replacing `Send-MailMessage` with `Send-Email` and keeping their parameters. These carry over unchanged: `To`, `Cc`, `Bcc`, `From`, `Subject`, `Body`, `BodyAsHtml`, `Priority`, `ReplyTo`, `SmtpServer`, `Port`, `UseSsl`, and `Attachments`, which is an alias for `-AttachmentPath`.
+
+`Send-Email` sends through Graph by default, so a swapped script stops using SMTP unless you set `-DeliveryMethod Smtp` or `KEEL_MAIL_DELIVERY_METHOD`. `SmtpServer`, `Port`, and `UseSsl` apply only to SMTP delivery, including fallback. `Send-Email` doesn't read `$PSEmailServer`; set `KEEL_SMTP_SERVER` or pass `-SmtpServer` instead.
+
+A few `Send-MailMessage` parameters aren't supported. Remove them when you migrate:
+
+| Parameter | Why it isn't supported |
+|---|---|
+| `-Credential` | keel's SMTP delivery is for relays that don't need authentication, and Exchange Online is retiring Basic authentication for SMTP AUTH. Send through Graph instead, with credentials from the `KEEL_GRAPH_*` variables below. |
+| `-DeliveryNotificationOption` | Graph's `sendMail` has no equivalent to SMTP delivery status notifications. |
+| `-Encoding` | Graph always sends UTF-8. SMTP delivery uses `Send-MailMessage`'s default encoding. |
+
 ### Environment variables
 
 Scheduled tasks and other unattended jobs can be configured without changing the calling script. Explicit parameters always take precedence over these variables. For why the module relies on this much environment configuration, see [ADR 0001](docs/adr/0001-environment-variable-configuration.md).

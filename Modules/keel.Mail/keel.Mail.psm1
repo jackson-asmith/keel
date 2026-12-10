@@ -1165,6 +1165,7 @@ function Send-Email {
     are sent as Microsoft Graph file attachments and their combined size must
     not exceed 3 MB. With SMTP fallback enabled, an oversized Graph send falls
     back to SMTP.
+    -Attachments is accepted as an alias, matching Send-MailMessage.
 
     .PARAMETER BodyAsHtml
     Indicates that the body content should be treated as HTML.
@@ -1291,6 +1292,7 @@ function Send-Email {
         [ValidateNotNullOrEmpty()]
         [string]$Body,
 
+        [Alias('Attachments')]
         [string[]]$AttachmentPath,
 
         [switch]$BodyAsHtml,
