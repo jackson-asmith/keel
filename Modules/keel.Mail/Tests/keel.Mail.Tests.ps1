@@ -1331,6 +1331,10 @@ Describe 'keel.Mail' {
                 Get-Command Send-Email | Should-HaveParameter AttachmentPath -Type 'string[]'
             }
 
+            It 'accepts -Attachments as an alias for AttachmentPath, matching Send-MailMessage' {
+                Get-Command Send-Email | Should-HaveParameter AttachmentPath -Alias Attachments
+            }
+
             It 'exposes <Name> as a switch' -ForEach @(
                 @{ Name = 'BodyAsHtml' }, @{ Name = 'AllowSmtpFallback' }
             ) {
@@ -1642,6 +1646,16 @@ Describe 'keel.Mail' {
                 $script:RestCalls.Count | Should-Be 0
                 Should-Invoke Send-MailMessage -ModuleName keel.Mail -Times 1 -Exactly -ParameterFilter {
                     $SmtpServer -eq 'smtp.contoso.com' -and $To -eq 'ops@contoso.com' -and $BodyAsHtml
+                }
+            }
+
+            It 'sends files passed with -Attachments' {
+                $file = New-Item -Path (Join-Path $TestDrive 'alias.txt') -ItemType File -Value 'x' -Force
+
+                Send-Email @BaseMail -DeliveryMethod Smtp -SmtpServer 'smtp.contoso.com' -Attachments $file.FullName
+
+                Should-Invoke Send-MailMessage -ModuleName keel.Mail -Times 1 -Exactly -ParameterFilter {
+                    @($Attachments).Count -eq 1 -and $Attachments[0] -eq $file.FullName
                 }
             }
 
