@@ -257,6 +257,8 @@ Errors and warnings fail the build. To accept a specific finding, suppress it ne
 
 A weekly scheduled run also runs the integration tests against the latest Graph SDK, so SDK behavior changes show up before you upgrade.
 
+GitHub-hosted macOS runners sometimes never pick up a job, which is then cancelled with "The job was not acquired by Runner of type hosted" ([actions/runner-images#15291](https://github.com/actions/runner-images/issues/15291)). [`.github/workflows/rerun-unacquired-jobs.yml`](.github/workflows/rerun-unacquired-jobs.yml) reruns those jobs automatically, up to three attempts in all, and adds a notice to its own run each time. It reruns nothing if any job failed for another reason, or if a newer CI run exists for the same branch. The macOS checks stay required.
+
 ## Versioning
 
 keel uses [semantic versioning](https://semver.org), and both modules share one version. A release tagged `vX.Y.Z` ships keel.Mail and keel.Http with `ModuleVersion = 'X.Y.Z'` in both manifests, even if only one module changed. The lint task checks this on every pull request and fails if the manifests' versions differ.

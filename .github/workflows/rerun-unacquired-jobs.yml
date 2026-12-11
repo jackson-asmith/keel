@@ -1,0 +1,47 @@
+name: Rerun jobs that never got a runner
+
+# GitHub-hosted macOS runners sometimes never pick up a job, which is cancelled
+# after about 15 minutes with "The job was not acquired by Runner of type hosted".
+# See https://github.com/actions/runner-images/issues/15291. This reruns those
+# jobs, up to three attempts in all. It never reruns a failed test or a run
+# cancelled by a newer push.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run ID to check
+        required: true
+      dry_run:
+        description: Report the decision without rerunning anything
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  rerun:
+    name: Rerun jobs that never got a runner
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # On workflow_run this checks out the default branch, never pull request code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the run and rerun jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          MAX_ATTEMPTS: '3'
+        run: .github/scripts/rerun-unacquired-jobs.sh
